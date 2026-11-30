@@ -1,0 +1,3 @@
+catalogo=dbw_dio_dbx_dev_brs_003
+schema=dbw_dio_dbx_dev_brs_003.almoxarifado
+volume=/Volumes/dbw_dio_dbx_dev_brs_003/almoxarifado/arquivos

@@ -1,0 +1,3 @@
+2026-11-30T12:41:22Z databricks fs cp data/out/materiais.txt dbfs:/Volumes/<catalogo>/almoxarifado/arquivos/bronze/materiais.txt --overwrite
+2026-11-30T12:41:28Z databricks fs cp data/out/fornecedores.txt dbfs:/Volumes/<catalogo>/almoxarifado/arquivos/bronze/fornecedores.txt --overwrite
+2026-11-30T12:41:36Z databricks fs cp data/out/pedidos_compra.txt dbfs:/Volumes/<catalogo>/almoxarifado/arquivos/bronze/pedidos_compra.txt --overwrite

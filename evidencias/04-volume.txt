@@ -1,0 +1,4 @@
+FILE      10010 2026-11-30T09:41:27Z fornecedores.txt
+FILE      72314 2026-11-30T09:41:20Z materiais.txt
+FILE      1533193 2026-11-30T09:47:36Z movimentos_estoque.txt
+FILE      583293 2026-11-30T09:41:35Z pedidos_compra.txt

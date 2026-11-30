@@ -1,0 +1,1 @@
+vg-databricks-dev (id 1): {'DATABRICKS_HOST': '<definido>', 'DATABRICKS_CLIENT_ID': '<definido>', 'DATABRICKS_CLIENT_SECRET': '<segredo>'}
