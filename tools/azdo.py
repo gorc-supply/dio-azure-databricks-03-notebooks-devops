@@ -5,6 +5,9 @@ Uso (a partir da raiz do repo):
   python tools/azdo.py pipeline    pipeline YAML dio-databricks-ci-cd + autorizações (variable group e fila Default)
   python tools/azdo.py policy      build validation obrigatória nos PRs para main
   python tools/azdo.py run [runJob]  dispara o pipeline na main (runJob=true liga o job no Databricks)
+  python tools/azdo.py pr-criar <branch> "<título>"   abre PR da branch para main (a main só aceita PR)
+  python tools/azdo.py pr-status <id>                 situação do PR e das políticas
+  python tools/azdo.py pr-concluir <id>               merge (sem fast-forward) e apaga a branch de origem
   python tools/azdo.py desligar    limpeza: pipeline desabilitado (gatilhos param)
   python tools/azdo.py status      resumo do que existe
 
@@ -152,6 +155,34 @@ def cmd_run(run_job: bool) -> None:
     print(f"run {r['id']} {r['state']} -> {r['_links']['web']['href']}")
 
 
+def cmd_pr_criar(branch: str, titulo: str) -> None:
+    rid = repo_id()
+    abertos = api("GET", f"{PROJ}/_apis/git/repositories/{rid}/pullrequests"
+                  f"?searchCriteria.sourceRefName=refs/heads/{branch}&searchCriteria.status=active")["value"]
+    pr = abertos[0] if abertos else api("POST", f"{PROJ}/_apis/git/repositories/{rid}/pullrequests", {
+        "sourceRefName": f"refs/heads/{branch}", "targetRefName": "refs/heads/main", "title": titulo,
+        "description": "Validado pela política de branch (pipeline dio-databricks-ci-cd)."})
+    print(f"PR {pr['pullRequestId']} {pr['status']}: {pr['title']}")
+
+
+def cmd_pr_status(pr_id: str) -> None:
+    rid = repo_id()
+    pr = api("GET", f"{PROJ}/_apis/git/repositories/{rid}/pullrequests/{pr_id}")
+    art = f"vstfs:///CodeReview/CodeReviewId/{projeto()['id']}/{pr_id}"
+    pols = api("GET", f"{PROJ}/_apis/policy/evaluations?artifactId={art}", versao="7.1-preview.1")["value"]
+    print(f"PR {pr_id} {pr['status']} merge={pr.get('mergeStatus')} políticas={[p['status'] for p in pols]}")
+
+
+def cmd_pr_concluir(pr_id: str) -> None:
+    rid = repo_id()
+    pr = api("GET", f"{PROJ}/_apis/git/repositories/{rid}/pullrequests/{pr_id}")
+    pr = api("PATCH", f"{PROJ}/_apis/git/repositories/{rid}/pullrequests/{pr_id}", {
+        "status": "completed", "lastMergeSourceCommit": pr["lastMergeSourceCommit"],
+        "completionOptions": {"mergeStrategy": "noFastForward", "deleteSourceBranch": True,
+                              "mergeCommitMessage": f"Merged PR {pr_id}: {pr['title']}"}})
+    print(f"PR {pr_id} {pr['status']}")
+
+
 def cmd_desligar() -> None:
     p = pipeline_atual()
     if not p:
@@ -171,4 +202,7 @@ def cmd_status() -> None:
 if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else "status"
     {"vg": cmd_vg, "pipeline": cmd_pipeline, "policy": cmd_policy, "desligar": cmd_desligar, "status": cmd_status,
-     "run": lambda: cmd_run(len(sys.argv) > 2 and sys.argv[2].lower() == "true")}[acao]()
+     "run": lambda: cmd_run(len(sys.argv) > 2 and sys.argv[2].lower() == "true"),
+     "pr-criar": lambda: cmd_pr_criar(sys.argv[2], sys.argv[3]),
+     "pr-status": lambda: cmd_pr_status(sys.argv[2]),
+     "pr-concluir": lambda: cmd_pr_concluir(sys.argv[2])}[acao]()
