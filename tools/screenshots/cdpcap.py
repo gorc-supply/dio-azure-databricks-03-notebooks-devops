@@ -52,8 +52,14 @@ def _az(*args: str) -> str:
 def load_context() -> dict:
     """Valores sensíveis da sessão, só em memória: e-mail, tenant, host e ID do workspace."""
     acc = json.loads(_az("account", "show", "-o", "json"))
-    host = _az("databricks", "workspace", "show", "-g", "rg-dio-dbx-dev-brs-003", "-n", "dbw-dio-dbx-dev-brs-003",
-               "--query", "workspaceUrl", "-o", "tsv")
+    # cache local (ignorado pelo git): depois da limpeza o workspace não existe, mas o OCR ainda procura o host antigo
+    cache = Path(__file__).with_name("contexto.local.json")
+    try:
+        host = _az("databricks", "workspace", "show", "-g", "rg-dio-dbx-dev-brs-003", "-n", "dbw-dio-dbx-dev-brs-003",
+                   "--query", "workspaceUrl", "-o", "tsv")
+        cache.write_text(json.dumps({"host": host}), encoding="utf-8")
+    except subprocess.CalledProcessError:
+        host = json.loads(cache.read_text(encoding="utf-8"))["host"]
     ws_id = host.split("-")[1].split(".")[0]
     email = acc["user"]["name"]
     local = email.split("@")[0]
