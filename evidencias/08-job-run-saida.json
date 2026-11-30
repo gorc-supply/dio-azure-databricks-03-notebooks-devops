@@ -1,0 +1,47 @@
+{
+ "lote": "job-442947667056611",
+ "etapas": [
+  {
+   "etapa": "./02_ingestao_bronze",
+   "segundos": 73.0,
+   "saida": {
+    "camada": "bronze",
+    "lote": "job-442947667056611",
+    "tabelas": {
+     "materiais": 400,
+     "fornecedores": 60,
+     "pedidos_compra": 2925,
+     "movimentos_estoque": 8000
+    }
+   }
+  },
+  {
+   "etapa": "./03_silver",
+   "segundos": 71.6,
+   "saida": {
+    "camada": "silver",
+    "tabelas": {
+     "materiais": 400,
+     "fornecedores": 60,
+     "movimentos": 8000,
+     "pedidos": 2925
+    },
+    "quarentena": 0
+   }
+  },
+  {
+   "etapa": "./04_analises_gold",
+   "segundos": 82.0,
+   "saida": {
+    "camada": "gold",
+    "periodo": "2026-09-01..2026-11-29",
+    "materiais": 400,
+    "risco_ruptura": 30,
+    "sem_consumo": 0,
+    "itens_pedido": 1490,
+    "itens_alem_do_cadastro": 1157,
+    "materiais_que_mudam_de_classe": 84
+   }
+  }
+ ]
+}

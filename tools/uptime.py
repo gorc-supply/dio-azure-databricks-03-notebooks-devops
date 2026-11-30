@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 INICIO = {"CREATING", "STARTING", "RESTARTING"}
-FIM = {"TERMINATED"}
+FIM = {"TERMINATING", "TERMINATED"}  # nem sempre o TERMINATED aparece; o TERMINATING marca o fim pedido
 TETO_MIN = 120
 
 
@@ -67,7 +67,7 @@ def main() -> int:
     md = ["# Tempo de cluster ligado", "",
           f"Teto do desafio: **{TETO_MIN} min** somando cluster interativo e job cluster. "
           "Fonte: eventos do cluster (`databricks clusters events`) e execuções do job (`databricks jobs list-runs`). "
-          "Horários em UTC. Conta do pedido de início até o `TERMINATED`, que é quando a VM deixa de existir.", "",
+          "Horários em UTC. Conta do pedido de início (CREATING/STARTING) até o TERMINATING/TERMINATED.", "",
           "| # | Compute | Ligou (UTC) | Desligou (UTC) | Minutos | Observação |", "|---|---|---|---|---|---|"]
     for n, (tipo, a, b, obs) in enumerate(linhas, 1):
         md.append(f"| {n} | {tipo} | {a:%d/%m %H:%M} | {b:%d/%m %H:%M} | {minutos(a, b):.1f} | {obs} |" if b else
