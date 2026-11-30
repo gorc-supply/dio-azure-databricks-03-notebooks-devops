@@ -1,0 +1,3 @@
+# Dependências do CI (azure-pipelines.yml) e dos testes locais. Sem PySpark: as funções testadas são puras.
+pytest==9.2.0
+ruff==0.17.6

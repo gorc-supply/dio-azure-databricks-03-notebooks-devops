@@ -1,0 +1,7 @@
+Tipo                                              Nome
+------------------------------------------------  ------------------------------
+Microsoft.ManagedIdentity/userAssignedIdentities  dbmanagedidentity
+Microsoft.Storage/storageAccounts                 dbstoragelfv7gp23gef2u
+Microsoft.Network/networkSecurityGroups           workers-sg
+Microsoft.Databricks/accessConnectors             unity-catalog-access-connector
+Microsoft.Network/virtualNetworks                 workers-vnet

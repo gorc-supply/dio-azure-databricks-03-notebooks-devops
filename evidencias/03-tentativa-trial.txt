@@ -1,0 +1,1 @@
+TrialSkuNotSupportedForSubscriptionType: Trial workspace creation is not supported for Azure Free Trial and Azure for Students subscription types.

@@ -1,0 +1,109 @@
+# CI/CD do Desafio 3 (Azure Pipelines, repositório no Azure Repos).
+#
+# CI (todo push e todo PR para main): Python, ruff, pytest em src/, checagem dos notebooks e bundle validate.
+# CD (só na main, depois do CI): databricks bundle deploy -t dev. Rodar o job é MANUAL (parâmetro runJob),
+#     para não ligar cluster a cada push.
+#
+# Agente: self-hosted no meu PC (pool Default). Organização nova não tem paralelismo hospedado gratuito sem
+# pedido de liberação (ADR-003). O YAML não depende disso: trocar o pool por vmImage ubuntu-latest funciona.
+#
+# Credenciais: variable group "vg-databricks-dev" (OAuth M2M de um service principal do Databricks).
+# Nada de host, client id ou segredo neste arquivo.
+#
+# PR no Azure Repos: o bloco "pr:" é ignorado; a validação de PR vem da política de branch "Build validation"
+# na main, que aponta para este pipeline (configurada por scripts/05_azure_devops.sh).
+
+trigger:
+  branches:
+    include: [ main, feature/* ]
+  paths:
+    exclude: [ images/*, exports/*, docs/*, README.md, PENDENCIAS.md ]
+
+parameters:
+  - name: runJob
+    displayName: Rodar o job no Databricks depois do deploy (liga um job cluster Single Node)
+    type: boolean
+    default: false
+
+variables:
+  - group: vg-databricks-dev
+  - name: PYTHON_VERSION
+    value: "3.12"
+  - name: DATABRICKS_CLI_VERSION
+    value: "1.28.0"
+
+pool:
+  name: Default
+
+stages:
+  - stage: CI
+    displayName: CI · lint, testes, notebooks e bundle validate
+    jobs:
+      - job: ci
+        displayName: Validar
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - task: UsePythonVersion@0
+            displayName: Python $(PYTHON_VERSION)
+            inputs:
+              versionSpec: $(PYTHON_VERSION)
+
+          - script: python -m pip install --disable-pip-version-check -q -r requirements-dev.txt
+            displayName: Dependências de teste (pytest, ruff)
+
+          - script: python -m ruff check .
+            displayName: ruff (lint)
+
+          - script: python -m pytest --junitxml=test-results.xml
+            displayName: pytest (src/almox_utils)
+
+          - task: PublishTestResults@2
+            displayName: Publicar resultado dos testes
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: test-results.xml
+              testRunTitle: pytest almox_utils
+
+          - script: python tools/ci/check_notebooks.py notebooks
+            displayName: Notebooks em formato fonte válidos
+
+          - template: tools/ci/install-databricks-cli.yml
+
+          - script: databricks bundle validate -t dev
+            displayName: databricks bundle validate
+            env:
+              DATABRICKS_HOST: $(DATABRICKS_HOST)
+              DATABRICKS_CLIENT_ID: $(DATABRICKS_CLIENT_ID)
+              DATABRICKS_CLIENT_SECRET: $(DATABRICKS_CLIENT_SECRET)
+
+  - stage: CD
+    displayName: CD · deploy do bundle (dev)
+    dependsOn: CI
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: cd
+        displayName: Implantar
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - template: tools/ci/install-databricks-cli.yml
+
+          - script: databricks bundle deploy -t dev
+            displayName: databricks bundle deploy -t dev
+            env:
+              DATABRICKS_HOST: $(DATABRICKS_HOST)
+              DATABRICKS_CLIENT_ID: $(DATABRICKS_CLIENT_ID)
+              DATABRICKS_CLIENT_SECRET: $(DATABRICKS_CLIENT_SECRET)
+
+          - ${{ if eq(parameters.runJob, true) }}:
+              - script: databricks bundle run -t dev almox_orquestracao
+                displayName: databricks bundle run almox_orquestracao (manual)
+                timeoutInMinutes: 60
+                env:
+                  DATABRICKS_HOST: $(DATABRICKS_HOST)
+                  DATABRICKS_CLIENT_ID: $(DATABRICKS_CLIENT_ID)
+                  DATABRICKS_CLIENT_SECRET: $(DATABRICKS_CLIENT_SECRET)

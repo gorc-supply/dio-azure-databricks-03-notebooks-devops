@@ -1,0 +1,17 @@
+{
+  "estado": "Succeeded",
+  "grupoGerenciado": "/subscriptions/<sub>/resourceGroups/rg-dio-dbx-dev-brs-003-dbw-managed",
+  "nome": "dbw-dio-dbx-dev-brs-003",
+  "regiao": "brazilsouth",
+  "semIpPublico": false,
+  "sku": "premium",
+  "tags": {
+    "ambiente": "dev",
+    "centro-de-custo": "cc-estudos-dados",
+    "criado-via": "bicep",
+    "desafio": "03",
+    "dono": "gorc-supply",
+    "expira-em": "2026-11-30",
+    "projeto": "dio-azure-databricks"
+  }
+}

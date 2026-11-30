@@ -1,0 +1,5 @@
+# LF em tudo: notebooks do Databricks, YAML e scripts bash quebram com CRLF
+* text=auto eol=lf
+*.png binary
+*.ipynb text eol=lf
+*.html text eol=lf

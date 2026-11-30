@@ -1,0 +1,24 @@
+# Instala a Databricks CLI numa versão fixa, no cache de ferramentas do agente (Windows self-hosted ou Linux hospedado).
+steps:
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      $v = '$(DATABRICKS_CLI_VERSION)'
+      $dir = Join-Path '$(Agent.ToolsDirectory)' "databricks\$v"
+      if (-not (Test-Path "$dir\databricks.exe")) {
+        New-Item -ItemType Directory -Force $dir | Out-Null
+        $zip = Join-Path $env:TEMP "databricks_cli_$v.zip"
+        Invoke-WebRequest "https://github.com/databricks/cli/releases/download/v$v/databricks_cli_${v}_windows_amd64.zip" -OutFile $zip -UseBasicParsing
+        Expand-Archive $zip -DestinationPath $dir -Force
+      }
+      Write-Host "##vso[task.prependpath]$dir"
+    displayName: Databricks CLI $(DATABRICKS_CLI_VERSION) (Windows)
+    condition: eq(variables['Agent.OS'], 'Windows_NT')
+
+  - bash: |
+      set -euo pipefail
+      curl -fsSL "https://raw.githubusercontent.com/databricks/setup-cli/v$(DATABRICKS_CLI_VERSION)/install.sh" | sudo sh
+    displayName: Databricks CLI $(DATABRICKS_CLI_VERSION) (Linux)
+    condition: ne(variables['Agent.OS'], 'Windows_NT')
+
+  - script: databricks --version
+    displayName: Versão da CLI

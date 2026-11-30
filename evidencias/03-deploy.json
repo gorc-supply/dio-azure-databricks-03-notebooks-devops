@@ -1,0 +1,21 @@
+{
+  "estado": "Succeeded",
+  "saidas": {
+    "budgetName": {
+      "type": "String",
+      "value": "budget-dio-dbx-dev-brs-003"
+    },
+    "managedResourceGroup": {
+      "type": "String",
+      "value": "rg-dio-dbx-dev-brs-003-dbw-managed"
+    },
+    "pricingTier": {
+      "type": "String",
+      "value": "premium"
+    },
+    "workspaceName": {
+      "type": "String",
+      "value": "dbw-dio-dbx-dev-brs-003"
+    }
+  }
+}
