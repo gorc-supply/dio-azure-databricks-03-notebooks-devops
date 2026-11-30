@@ -1,5 +1,7 @@
 # Notebooks versionados, Databricks Assistant e CI/CD com Azure DevOps
 
+> **Série DIO Azure Databricks:** [1 · custos](https://github.com/gorc-supply/dio-azure-databricks-01-adf-custos) · [2 · redundância](https://github.com/gorc-supply/dio-azure-databricks-02-adf-redundancia) · **3 · notebooks e DevOps** (este) · [4 · ADF no Azure DevOps](https://github.com/gorc-supply/dio-azure-databricks-04-adf-devops)
+
 > **English summary.** Third project of my DIO Azure Databricks series. The synthetic ERP extract from challenge 2 (inventory movements, purchase orders, materials and suppliers) is loaded into a Unity Catalog volume and processed by versioned Databricks notebooks (bronze → silver → gold) that answer real stockroom questions: daily consumption, reorder-point coverage, supplier lead-time drift, late purchase-order lines and ABC reclassification. I built part of it with the Databricks Assistant (Genie Code) and documented what it got right and what it caught in my own code. The notebooks live in Azure Repos through a Databricks Git folder. A YAML pipeline on a self-hosted agent lints, tests and validates every PR, then deploys a Declarative Automation Bundle whose job runs on a Single Node job cluster as a service principal. No personal access token was used anywhere. Total cluster time: 46 minutes; estimated cost: about R$ 3.
 
 ## O desafio e a série
