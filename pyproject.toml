@@ -20,5 +20,6 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 # Notebooks em formato fonte: o Databricks injeta spark/dbutils/display e usa %run e células "# COMMAND".
-"notebooks/*.py" = ["F821", "E402", "F401", "F811", "I001", "B018"]
+# W292: o Git folder salva o .py sem quebra de linha no fim (o CI pegou isso no primeiro commit feito pela interface).
+"notebooks/*.py" = ["F821", "E402", "F401", "F811", "I001", "B018", "W292"]
 "data/generate.py" = ["B007"]
