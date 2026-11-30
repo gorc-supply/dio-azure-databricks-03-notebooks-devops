@@ -26,6 +26,7 @@ from __future__ import annotations
 import base64
 import itertools
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -38,7 +39,7 @@ import websocket
 
 RAIZ = Path(__file__).resolve().parents[2]
 IMAGES = RAIZ / "images"
-PORTA = 9333
+PORTA = int(os.environ.get("CDP_PORT", "9333"))
 GUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 WS_RE = re.compile(r"adb-\d+\.\d+\.azuredatabricks\.net")
