@@ -1,6 +1,6 @@
 # Verificação dos prints
 
-Gerado por `tools/screenshots/verify.py` em 30/11/2026 13:28. Duas camadas: máscara no DOM antes do print (GUID, e-mail, tenant, host e ID do workspace) e OCR depois (Tesseract `por+eng`). Além disso, cada imagem foi aberta e conferida a olho.
+Gerado por `tools/screenshots/verify.py` em 30/11/2026 14:05. Duas camadas: máscara no DOM antes do print (GUID, e-mail, tenant, host e ID do workspace) e OCR depois (Tesseract `por+eng`). Além disso, cada imagem foi aberta e conferida a olho.
 
 | Print | Tamanho | OCR (dados sensíveis) |
 |---|---|---|
@@ -16,6 +16,9 @@ Gerado por `tools/screenshots/verify.py` em 30/11/2026 13:28. Duas camadas: más
 | [09-assistente-explicacao.png](09-assistente-explicacao.png) | 208 KB | OK |
 | [10-assistente-correcao.png](10-assistente-correcao.png) | 189 KB | OK |
 | [11-git-folder.png](11-git-folder.png) | 110 KB | OK |
+| [12-azure-repos.png](12-azure-repos.png) | 150 KB | OK |
+| [13-pull-request.png](13-pull-request.png) | 96 KB | OK |
+| [14-pipeline-ci-cd.png](14-pipeline-ci-cd.png) | 69 KB | OK |
 | [15-job-run.png](15-job-run.png) | 159 KB | OK |
 | [16-exportacao.png](16-exportacao.png) | 163 KB | OK |
 | [17-limpeza.png](17-limpeza.png) | 78 KB | OK |
