@@ -1,0 +1,1 @@
+Build: bloqueia=True ativo=True branch=refs/heads/main pipeline=CI obrigatório no PR

@@ -1,0 +1,19 @@
+{
+  "cluster_name": "cl-dio-dbx-dev-003-single",
+  "state": "RUNNING",
+  "spark_version": "18.x-scala2.13",
+  "node_type_id": "Standard_D4ds_v4",
+  "num_workers": 0,
+  "autotermination_minutes": 10,
+  "data_security_mode": "SINGLE_USER",
+  "runtime_engine": "STANDARD",
+  "spark_conf": {
+    "spark.databricks.cluster.profile": "singleNode",
+    "spark.master": "local[*, 4]"
+  },
+  "custom_tags": {
+    "ResourceClass": "SingleNode",
+    "x_desafio": "03",
+    "x_projeto": "dio-azure-databricks"
+  }
+}

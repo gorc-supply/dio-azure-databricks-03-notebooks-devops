@@ -1,0 +1,1 @@
+sp-dio-dbx-cicd-003 ['CREATE_TABLE', 'MODIFY', 'SELECT', 'USE_SCHEMA']
