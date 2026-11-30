@@ -38,7 +38,7 @@ print(next((c['cluster_id'] for c in d if c['cluster_name'] == '$CLUSTER_NAME'),
 lts_runtime() {
   db clusters spark-versions -o json | "$PY" -c "
 import sys, json, re
-vs = [v for v in json.load(sys.stdin)['versions'] if 'LTS' in v['name'] and not re.search(r'(ML|GPU|Photon|Beta)', v['name'])]
+vs = [v for v in json.load(sys.stdin)['versions'] if 'LTS' in v['name'] and not re.search(r'(ML|GPU|Photon|Beta|aarch64)', v['name'] + v['key'])]
 vs.sort(key=lambda v: [int(x) for x in re.findall(r'\d+', v['key'])[:2]], reverse=True)
 print(vs[0]['key'])"
 }
@@ -48,12 +48,15 @@ case "${1:-}" in
     CAT=$(catalogo); log "Catálogo: $CAT"
     db schemas get "$CAT.$SCHEMA" >/dev/null 2>&1 || db schemas create "$SCHEMA" "$CAT" --comment "ERP fictício do almoxarifado (Desafio 3, dados sintéticos)" -o json >/dev/null
     db volumes read "$CAT.$SCHEMA.$VOLUME" >/dev/null 2>&1 || db volumes create "$CAT" "$SCHEMA" "$VOLUME" MANAGED --comment "Arquivos .txt importados (layout bronze do Desafio 2)" -o json >/dev/null
+    MSYS_NO_PATHCONV=1 db fs mkdir "dbfs:/Volumes/$CAT/$SCHEMA/$VOLUME/bronze"
     { echo "catalogo=$CAT"; echo "schema=$CAT.$SCHEMA"; echo "volume=/Volumes/$CAT/$SCHEMA/$VOLUME"; } | tee "$EVID/04-unity-catalog.txt"
     ;;
   upload)
     CAT=$(catalogo); ARQ="${2:?informe o arquivo de data/out}"
     log "databricks fs cp data/out/$ARQ -> /Volumes/$CAT/$SCHEMA/$VOLUME/bronze/$ARQ"
-    MSYS_NO_PATHCONV=1 db fs cp "$REPO_ROOT/data/out/$ARQ" "dbfs:/Volumes/$CAT/$SCHEMA/$VOLUME/bronze/$ARQ" --overwrite
+    # caminho local relativo: com MSYS_NO_PATHCONV o Git Bash não converteria /c/... para C:\...
+    cd "$REPO_ROOT"
+    MSYS_NO_PATHCONV=1 db fs cp "data/out/$ARQ" "dbfs:/Volumes/$CAT/$SCHEMA/$VOLUME/bronze/$ARQ" --overwrite
     echo "$(date -u +%FT%TZ) databricks fs cp data/out/$ARQ dbfs:/Volumes/<catalogo>/$SCHEMA/$VOLUME/bronze/$ARQ --overwrite" >> "$EVID/04-importacao-cli.txt"
     ;;
   volume)

@@ -17,7 +17,13 @@ variables:
     default: Standard_D4ds_v4
   spark_version:
     description: Databricks Runtime LTS (ADR-002)
-    default: 17.3.x-scala2.13
+    default: 18.x-scala2.13
+
+# O desafio pede a implantação em /Workspace/Shared. Deixo explícito que o grupo users gerencia o que está lá
+# (é o que o validate recomenda); no workspace deste projeto só existem o meu usuário e o service principal do pipeline.
+permissions:
+  - level: CAN_MANAGE
+    group_name: users
 
 sync:
   include:
