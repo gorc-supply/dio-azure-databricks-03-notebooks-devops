@@ -13,7 +13,8 @@ TENANT='[A-Za-z0-9-]+\.onmicrosoft\.com'
 WORKSPACE='adb-[0-9]{6,}\.[0-9]+\.azuredatabricks\.net'
 TOKEN='(dapi[0-9a-f]{32}|dose[0-9a-f]{32}|gh[pousr]_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|AccountKey=|SharedAccessSignature=|sig=[A-Za-z0-9%]{20,}|\b[a-z2-7]{52}\b|\b[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}\b)'
 # Exceções legítimas: placeholder zerado/mascarado e o e-mail genérico da atribuição de commit.
-ALLOW='(00000000-0000-0000-0000-000000000000|xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx|noreply@anthropic\.com|usuario@\*\*\*\*|users\.noreply\.github\.com)'
+# 499b84ac-...: ID público do aplicativo "Azure DevOps" no Entra (igual para todos os tenants), não é segredo.
+ALLOW='(499b84ac-1321-427f-aa17-267ca6975798|00000000-0000-0000-0000-000000000000|xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx|noreply@anthropic\.com|usuario@\*\*\*\*|users\.noreply\.github\.com)'
 
 found=0
 check() {

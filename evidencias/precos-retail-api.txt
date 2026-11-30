@@ -1,0 +1,8 @@
+Fonte: https://prices.azure.com/api/retail/prices (moeda BRL), consultado em 30/11/2026
+
+VM  Standard_D4ds_v4   D4ds v4                1.9353 BRL/1 Hour  (Virtual Machines Ddsv4 Series)
+DBU Premium - Free Trial All-purpose Compute Premium - Free Trial All-purpose Compute DBU  0.0000 BRL/1 Hour
+DBU Premium - Free Trial Jobs Compute Premium - Free Trial Jobs Compute DBU         0.0000 BRL/1 Hour
+DBU Premium All-purpose Compute    Premium All-purpose Compute DBU               2.9567 BRL/1 Hour
+DBU Premium Jobs Compute           Premium Jobs Compute DBU                      1.6128 BRL/1 Hour
+IP  Standard IPv4 Static Public IP                0.0269 BRL/1 Hour
