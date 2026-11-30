@@ -9,6 +9,7 @@ Uso (a partir da raiz do repo):
   python tools/azdo.py pr-status <id>                 situação do PR e das políticas
   python tools/azdo.py pr-concluir <id>               merge (sem fast-forward) e apaga a branch de origem
   python tools/azdo.py desligar    limpeza: pipeline desabilitado (gatilhos param)
+  python tools/azdo.py policy-desligar   limpeza: build validation da main desligada
   python tools/azdo.py status      resumo do que existe
 
 Por que REST e não `az devops`: depois de ligar a organização ao diretório, a extensão azure-devops seguiu
@@ -193,15 +194,29 @@ def cmd_desligar() -> None:
     print("queueStatus:", api("PUT", f"{PROJ}/_apis/build/definitions/{p['id']}", d)["queueStatus"])
 
 
+def cmd_policy_desligar() -> None:
+    """Limpeza: desliga a build validation da main (com o pipeline desabilitado, ela travaria qualquer PR)."""
+    for c in api("GET", f"{PROJ}/_apis/policy/configurations")["value"]:
+        if c["type"]["displayName"] == "Build" and c["isEnabled"]:
+            c["isEnabled"] = False
+            api("PUT", f"{PROJ}/_apis/policy/configurations/{c['id']}", c)
+            print(f"policy {c['settings'].get('displayName')} desligada")
+
+
 def cmd_status() -> None:
     vg, p = vg_atual(), pipeline_atual()
     print("variable group:", vg and {k: ("<segredo>" if v.get("isSecret") else "<definido>") for k, v in vg["variables"].items()})
-    print("pipeline:", p and f"{p['name']} id={p['id']}")
+    if p:
+        d = api("GET", f"{PROJ}/_apis/build/definitions/{p['id']}")
+        print(f"pipeline: {p['name']} id={p['id']} queueStatus={d.get('queueStatus')}")
+    for c in api("GET", f"{PROJ}/_apis/policy/configurations")["value"]:
+        print(f"policy: {c['type']['displayName']} ativa={c['isEnabled']} bloqueia={c['isBlocking']}")
 
 
 if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else "status"
     {"vg": cmd_vg, "pipeline": cmd_pipeline, "policy": cmd_policy, "desligar": cmd_desligar, "status": cmd_status,
+     "policy-desligar": cmd_policy_desligar,
      "run": lambda: cmd_run(len(sys.argv) > 2 and sys.argv[2].lower() == "true"),
      "pr-criar": lambda: cmd_pr_criar(sys.argv[2], sys.argv[3]),
      "pr-status": lambda: cmd_pr_status(sys.argv[2]),
