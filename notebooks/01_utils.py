@@ -64,10 +64,18 @@ def contar_violacoes(df: DataFrame, tabela: str) -> DataFrame:
 
 
 def gravar_delta(df: DataFrame, camada: str, tabela: str, comentario: str) -> str:
-    """Grava (sobrescreve) uma tabela Delta gerenciada no Unity Catalog. Rodar de novo dá o mesmo resultado."""
+    """Grava (sobrescreve) uma tabela Delta gerenciada no Unity Catalog. Rodar de novo dá o mesmo resultado.
+
+    Na primeira vez cria a tabela (saveAsTable). Nas seguintes troca só os dados com writeTo(...).overwrite(true),
+    que é um INSERT OVERWRITE e pede apenas MODIFY. Assim eu (no notebook) e o service principal do pipeline
+    (no job) regravamos as mesmas tabelas sem precisar ser donos delas (ADR-002).
+    """
     destino = nome_tabela(camada, tabela)
-    (df.write.format("delta").mode("overwrite").option("overwriteSchema", True).saveAsTable(destino))
-    spark.sql(f"COMMENT ON TABLE {destino} IS '{comentario.replace(chr(39), '')}'")
+    if spark.catalog.tableExists(destino.replace("`", "")):
+        df.writeTo(destino).overwrite(F.lit(True))
+    else:
+        df.write.format("delta").saveAsTable(destino)
+        spark.sql(f"COMMENT ON TABLE {destino} IS '{comentario.replace(chr(39), '')}'")
     return destino
 
 print("Funções carregadas: ler_txt, padronizar_colunas, marcar_qualidade, contar_violacoes, gravar_delta")
